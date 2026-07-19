@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Antifouling-Bewuchsatlas · Biozid-Risikoscreening deutsche Küste</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+  :root{
+    --green:#0f7b3e;--green-dark:#0a5c2e;--blue:#0e5a8a;--panel:#0d1b26;
+    --ink:#16241d;--muted:#6a7a72;--line:#d7e2db;--bg:#eef3f0;
+    --amber:#e6a100;--red:#c0392b;--ok:#2e9e5b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink)}
+  #app{display:grid;grid-template-columns:370px 1fr;grid-template-rows:100vh;overflow:hidden}
+  @media(max-width:860px){#app{grid-template-columns:1fr;grid-template-rows:auto auto;height:auto}}
+
+  aside{background:var(--panel);color:#dce7ef;overflow-y:auto}
+  aside .brand{padding:18px 20px 14px;background:linear-gradient(135deg,var(--blue),var(--green-dark))}
+  aside .brand .kick{font-size:.68rem;letter-spacing:2px;text-transform:uppercase;opacity:.8}
+  aside .brand h1{font-size:1.16rem;margin:4px 0 2px;line-height:1.2}
+  aside .brand p{font-size:.77rem;margin:0;opacity:.85}
+  .box{padding:15px 20px;border-bottom:1px solid #1d2f3c}
+  .box h2{font-size:.8rem;text-transform:uppercase;letter-spacing:1px;color:#8fb8d6;margin:0 0 10px}
+  label{display:block;font-size:.84rem;margin:11px 0 5px;font-weight:600}
+  .val{color:#7fe0a6;font-weight:700}
+  select,input[type=range]{width:100%}
+  select{padding:9px;border-radius:8px;border:1px solid #2b4152;background:#12202b;color:#dce7ef;font-size:.9rem}
+  input[type=range]{accent-color:#2e9e5b}
+  .seg{display:flex;gap:6px;margin-top:8px}
+  .seg button{flex:1;padding:8px;border:1px solid #2b4152;background:#12202b;color:#9fb6c6;border-radius:8px;font-size:.78rem;cursor:pointer;font-weight:600}
+  .seg button.on{background:var(--green);color:#fff;border-color:var(--green)}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+  .chip{font-size:.71rem;background:#12202b;border:1px solid #2b4152;padding:3px 8px;border-radius:6px;color:#9fd8b6}
+  .stat{display:flex;justify-content:space-between;font-size:.82rem;padding:5px 0;border-bottom:1px dashed #24384a}
+  .stat b{color:#fff}
+  .kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+  .kpi div{background:#12202b;border:1px solid #24384a;border-radius:10px;padding:10px;text-align:center}
+  .kpi b{display:block;font-size:1.35rem;color:#7fe0a6;line-height:1}
+  .kpi span{font-size:.66rem;color:#9fb6c6;text-transform:uppercase;letter-spacing:.4px}
+  .note{font-size:.72rem;color:#8298a6;line-height:1.55;margin-top:8px}
+  .rank div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed #24384a;cursor:pointer;font-size:.8rem}
+  .rank div:hover{color:#fff}
+  .rank .r{width:18px;color:#7fe0a6;font-weight:700}
+  .rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rank .v{font-weight:700}
+  aside a{color:#8fd0ec}
+
+  main{position:relative;overflow:hidden}
+  .tabs{position:absolute;z-index:600;top:10px;left:10px;display:flex;gap:6px;background:#fff;padding:5px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+  .tabs button{border:none;background:transparent;padding:8px 16px;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;color:var(--muted)}
+  .tabs button.on{background:var(--green);color:#fff}
+  #map{height:100%;width:100%}
+  @media(max-width:860px){main{height:70vh}}
+  .legend{background:#fff;padding:10px 12px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.2);font-size:.77rem;line-height:1.7}
+  .legend b{display:block;margin-bottom:4px}
+  .legend i{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:-1px}
+  .leaflet-popup-content{font-size:.85rem;line-height:1.5}
+  .leaflet-popup-content h3{margin:0 0 6px;font-size:1rem}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;color:#fff;font-weight:700;font-size:.78rem}
+  .banner{position:absolute;z-index:600;top:12px;right:12px;background:#fff;padding:8px 14px;border-radius:10px;
+    box-shadow:0 2px 12px rgba(0,0,0,.18);font-size:.8rem;font-weight:600;max-width:46%}
+  .banner b{color:var(--red)}
+
+  /* Statistik-Dashboard */
+  #stats{position:absolute;inset:0;background:var(--bg);overflow-y:auto;padding:60px 22px 24px;display:none}
+  #stats.show{display:block}
+  #map.hide{visibility:hidden}
+  .sgrid{max-width:1000px;margin:0 auto;display:grid;gap:16px}
+  .scards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media(max-width:680px){.scards{grid-template-columns:repeat(2,1fr)}}
+  .scard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+  .scard b{display:block;font-size:1.7rem;color:var(--green-dark);line-height:1}
+  .scard span{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .prow{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:680px){.prow{grid-template-columns:1fr}}
+  .chartcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+  .chartcard h3{margin:0 0 4px;font-size:.98rem}
+  .chartcard p{margin:0 0 10px;font-size:.8rem;color:var(--muted)}
+  .chartcard canvas{max-height:230px}
+  table.st{width:100%;border-collapse:collapse;font-size:.85rem}
+  table.st th,table.st td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+  table.st th{color:var(--muted);font-weight:600}
+  .flag{border-left:4px solid var(--amber);background:#fff8e8;padding:12px 14px;border-radius:8px;font-size:.83rem;line-height:1.6}
+  .flag b{color:#8a6d00}
+  .val-good{color:var(--ok);font-weight:700}
+  h2.dh{margin:4px 0;font-size:1.15rem}
+  .sources{font-size:.78rem;color:var(--muted);line-height:1.7}
+  .sources a{color:var(--blue)}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside>
+    <div class="brand">
+      <div class="kick">Fachliche Arbeitsprobe · UBA FG IV 1.2 „Biozide“</div>
+      <h1>Antifouling-Bewuchsatlas</h1>
+      <p>GIS-Screening des Umweltrisikos von Bioziden an deutschen Sportboothäfen</p>
+    </div>
+
+    <div class="box">
+      <h2>① Wirkstoff & Szenario</h2>
+      <label for="sub">Antifouling-Biozid</label>
+      <select id="sub"></select>
+      <div class="chips" id="chips"></div>
+      <label>Szenario</label>
+      <div class="seg">
+        <button data-sc="hist" class="on">Cybutryn (bis 2016)</button>
+        <button data-sc="today">Heutige Wirkstoffe</button>
+      </div>
+      <div class="note" id="scNote"></div>
+    </div>
+
+    <div class="box">
+      <h2>② Emissionsparameter</h2>
+      <label>Auswaschrate (Leaching): <span class="val" id="leachV"></span> µg·cm⁻²·d⁻¹</label>
+      <input type="range" id="leach" min="0.5" max="25" step="0.5">
+      <label>Belegungsgrad Liegeplätze: <span class="val" id="occV"></span> %</label>
+      <input type="range" id="occ" min="20" max="100" step="5" value="65">
+      <label>Wasserkörper-Skalierung (Sensitivität): <span class="val" id="volV"></span> ×</label>
+      <input type="range" id="vol" min="0.3" max="3" step="0.1" value="1">
+      <div class="note">Steady-State-Boxmodell (MAMPEC-Prinzip): PEC = (L·A·N·Belegung)/(V<sub>w</sub>·(1/τ + k)); A = 15 m²/Boot, k = ln2/DT₅₀. V<sub>w</sub> = standortspezifischer Wasserkörper, τ = Verweilzeit aus Gewässertyp. Der Skalierungsregler prüft die Sensitivität gegenüber der Volumenannahme.</div>
+    </div>
+
+    <div class="box">
+      <h2>③ Netzwerk-Ergebnis</h2>
+      <div class="kpi">
+        <div><b id="kHot">–</b><span>Häfen &gt; Norm</span></div>
+        <div><b id="kTot">–</b><span>Häfen gesamt</span></div>
+      </div>
+      <div class="stat"><span>Anteil Überschreitung</span><b id="kPct">–</b></div>
+      <div class="stat"><span>Median RCR</span><b id="kMed">–</b></div>
+      <div class="stat"><span>Bewertungsmaßstab</span><b id="kNorm">–</b></div>
+    </div>
+
+    <div class="box">
+      <h2>④ Hotspot-Ranking (Top 8)</h2>
+      <div class="rank" id="rank"></div>
+    </div>
+
+    <div class="box">
+      <h2>Reale Datengrundlage</h2>
+      <div class="note">
+        <b style="color:#cfe">Cybutryn-Norm:</b> JD-UQN 0,0025 µg/L, ZHK 0,016 µg/L (RL 2013/39/EU); EU-Verbot als Antifouling seit 31.01.2017.<br><br>
+        <b style="color:#cfe">Reale Befundlage:</b> UBA-Studie 2013, 50 dt. Sportboothäfen — in <b style="color:#fff">35 von 50 (70 %)</b> UQN überschritten.<br><br>
+        <b style="color:#cfe">Kupfer:</b> JD-UQN 4 µg/L (OGewV, bioverfügbar). DCOIT/Zinkpyrithion/Tralopyril: PNEC aus ECHA-Biozidbewertungen.<br><br>
+        <b style="color:#cfe">Standorte:</b> reale Häfen (OSM/Wikipedia); τ aus Gewässertyp; Liegeplatzzahlen genähert.
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="tabs">
+      <button id="tabMap" class="on">🗺️ Karte</button>
+      <button id="tabStat">📊 Statistik &amp; Validierung</button>
+    </div>
+    <div class="banner" id="banner"></div>
+    <div id="map"></div>
+
+    <div id="stats">
+      <div class="sgrid">
+        <h2 class="dh">Statistische Auswertung — <span id="stTitle"></span></h2>
+        <div class="scards">
+          <div class="scard"><b id="sN">–</b><span>Häfen (n)</span></div>
+          <div class="scard"><b id="sExc">–</b><span>% Überschreitung</span></div>
+          <div class="scard"><b id="sMed">–</b><span>Median RCR</span></div>
+          <div class="scard"><b id="sMax">–</b><span>Max RCR</span></div>
+        </div>
+
+        <div class="prow">
+          <div class="chartcard">
+            <h3>Verteilung der Risikoklassen</h3>
+            <p>Anzahl Häfen je RCR-Klasse (grün &lt;1, gelb 1–10, rot &gt;10).</p>
+            <canvas id="chHist"></canvas>
+          </div>
+          <div class="chartcard">
+            <h3>Mittleres Risiko je Region</h3>
+            <p>Geometrisches Mittel des RCR. Zeigt: gering durchspülte Boddengewässer sind Hotspots.</p>
+            <canvas id="chRegion"></canvas>
+          </div>
+        </div>
+
+        <div class="chartcard">
+          <h3>Treiber-Analyse: Emissionsdichte vs. Risiko (RCR)</h3>
+          <p>Jeder Punkt = ein Hafen (log-log). Haupttreiber Pearson r(log Dichte, log RCR) = <b id="stCorr" class="val-good">–</b>; Verweilzeit r(log τ, log RCR) = <b id="stSpear" class="val-good">–</b> (sekundär). Dichte = Boote je 10⁶ m³ Wasserkörper. Nicht τ allein, sondern das Verhältnis Bootslast/Wasservolumen bestimmt das Risiko — deshalb sind kompakte Binnenmarinas die Hotspots.</p>
+          <canvas id="chScatter"></canvas>
+        </div>
+
+        <div class="prow">
+          <div class="chartcard">
+            <h3>Deskriptive Statistik (RCR)</h3>
+            <table class="st" id="descTable"></table>
+          </div>
+          <div class="chartcard">
+            <h3>Validierung & Einordnung</h3>
+            <table class="st" id="valTable"></table>
+            <p class="note" style="color:#6a7a72;margin-top:8px" id="valNote"></p>
+          </div>
+        </div>
+
+        <div class="chartcard">
+          <h3>Schwachstellen & Weiterentwicklung des Modells</h3>
+          <div class="flag" style="margin-bottom:10px">
+            <b>Bekannte Limitationen (bewusst offengelegt):</b>
+            <ul style="margin:8px 0 0;padding-left:18px">
+              <li>Vollständige Durchmischung angenommen — reale Häfen haben Konzentrationsgradienten (randnahe Anreicherung). Abhilfe: gekoppeltes hydrodynamisches Modell (z. B. MAMPEC-BW, Delft3D).</li>
+              <li>Verweilzeit τ heuristisch aus Gewässertyp — belastbarer über reale Austauschraten/Tidenhub und Beckengeometrie.</li>
+              <li>Keine Bioverfügbarkeitskorrektur (v. a. Kupfer: DOC/Salinität-abhängige BLM-Speziation). Abhilfe: Bio-met/BLM-Tool.</li>
+              <li>Kein Sediment-Kompartiment, keine Resuspension; Leaching temperatur-/pH-unabhängig angesetzt.</li>
+              <li>Liegeplatzzahlen und Rumpfflächen genähert; keine Berücksichtigung des Anteils biozidfrei beschichteter Boote.</li>
+              <li>PEC ist hier belegungs-/dichteinvariant (V skaliert mit N) — Realdaten würden N-abhängige Effekte auflösen.</li>
+            </ul>
+          </div>
+          <div class="flag" style="border-left-color:var(--green)">
+            <b style="color:var(--green-dark)">Nächste Ausbaustufen:</b> Anbindung realer Monitoringdaten (Messstellen der Länder/BLMP), OSM-Liegeplatzabruf via Overpass, KI-gestützte Bewuchsquantifizierung aus Rumpfbildern zur bedarfsgerechten Anwendung, sowie automatisierte Fortschreibung als Bewuchsatlas-Datenbank.
+          </div>
+        </div>
+
+        <div class="chartcard">
+          <h3>Quellen</h3>
+          <div class="sources">
+            Umweltbundesamt — <a href="https://www.umweltbundesamt.de/themen/chemikalien/biozide/biozidprodukte/antifouling-mittel" target="_blank" rel="noopener">Antifouling-Produkte</a> ·
+            <a href="https://www.umweltbundesamt.de/daten/umweltzustand-trends/chemikalien/biozide-in-der-umwelt" target="_blank" rel="noopener">Biozide in der Umwelt</a><br>
+            Richtlinie 2013/39/EU (Umweltqualitätsnormen, Cybutryn) · OGewV, Anlage 6 — <a href="https://www.gesetze-im-internet.de/ogewv_2016/anlage_6.html" target="_blank" rel="noopener">gesetze-im-internet.de</a> · ECHA Biozid-Wirkstoffbewertungen (PNEC).
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Optionale, per fetch_marinas.py erzeugte Realdaten (setzt window.HARBORS_REAL) -->
+<script src="data/harbors.js" onerror="console.log('Keine lokalen Realdaten gefunden – nutze eingebettete Häfen.')"></script>
+<script>
+// ---------- WIRKSTOFFE (reale Normen/PNEC) ----------
+const BIO = {
+  cybutryn:{name:"Cybutryn (Irgarol 1051)", norm:0.0025, normType:"JD-UQN · RL 2013/39/EU", dt50:100, leach:2.5, status:"EU-verboten (2017)"},
+  copper:  {name:"Kupfer (aus Cu₂O)",        norm:4.0,    normType:"JD-UQN · OGewV",          dt50:40,  leach:9,   status:"zugelassen"},
+  dcoit:   {name:"DCOIT (Sea-Nine 211)",     norm:0.0042, normType:"PNEC · ECHA",             dt50:1,   leach:5,   status:"zugelassen"},
+  znpt:    {name:"Zinkpyrithion",            norm:0.0046, normType:"PNEC · ECHA",             dt50:0.3, leach:4,   status:"zugelassen"},
+  tralo:   {name:"Tralopyril (Econea)",      norm:0.033,  normType:"PNEC · ECHA",             dt50:1.5, leach:4,   status:"zugelassen"}
+};
+
+// ---------- REALE HÄFEN: [Name, Region, lat, lon, Liegeplätze, τ(d), Gewässertyp, Wasserkörper Vw(10⁶ m³)] ----------
+// τ = Verweilzeit aus Hydrographie · Vw = eff. Mischwasserkörper aus Beckengeometrie/angrenzendem Gewässer
+let HARBORS = [
+  ["Flensburg (Sonwik)","Ostsee SH",54.795,9.459,320,5,"Innenförde",6],
+  ["Glücksburg","Ostsee SH",54.836,9.548,150,3,"Förde",5],
+  ["Kappeln (Schlei)","Ostsee SH",54.661,9.940,700,8,"Schlei (Brackwasser)",3],
+  ["Maasholm","Ostsee SH",54.681,10.006,300,6,"Schleimündung",4],
+  ["Damp","Ostsee SH",54.578,9.899,340,1.5,"offene Küste",15],
+  ["Eckernförde","Ostsee SH",54.472,9.837,300,3.5,"Bucht",20],
+  ["Kiel-Schilksee (Olympiahafen)","Ostsee SH",54.427,10.174,1200,3,"Kieler Förde",25],
+  ["Laboe","Ostsee SH",54.404,10.224,900,2.5,"Förde-Mündung",25],
+  ["Heiligenhafen","Ostsee SH",54.371,11.011,1000,5,"Binnenmarina",2.5],
+  ["Grömitz","Ostsee SH",54.150,10.964,800,2.5,"offene Bucht",18],
+  ["Fehmarn (Burgtiefe)","Ostsee SH",54.400,11.192,600,5,"Binnensee",2],
+  ["Neustadt (Ancora Marina)","Ostsee SH",54.100,10.804,1400,6,"Binnenmarina",3],
+  ["Travemünde","Ostsee SH",53.958,10.872,800,4,"Trave-Ästuar",12],
+  ["Wismar","Ostsee MV",53.896,11.458,300,5,"Wismarbucht",20],
+  ["Kühlungsborn","Ostsee MV",54.148,11.752,430,6,"Binnenbecken",1.5],
+  ["Warnemünde (Hohe Düne)","Ostsee MV",54.183,12.098,920,3.5,"Warnow-Mündung",10],
+  ["Rostock-Gehlsdorf","Ostsee MV",54.120,12.130,250,4.5,"Unterwarnow",8],
+  ["Ribnitz-Damgarten","Ostsee MV",54.243,12.478,120,9,"Saaler Bodden",30],
+  ["Barth","Ostsee MV",54.365,12.727,200,9,"Barther Bodden",25],
+  ["Stralsund","Ostsee MV",54.313,13.096,250,5.5,"Strelasund",15],
+  ["Barhöft","Ostsee MV",54.431,13.023,90,3.5,"Sundmündung",12],
+  ["Breege (Rügen)","Ostsee MV",54.607,13.300,260,6,"Breeger Bodden",20],
+  ["Lauterbach (Rügen)","Ostsee MV",54.343,13.494,300,7,"Greifswalder Bodden",60],
+  ["Sassnitz","Ostsee MV",54.512,13.643,130,1.5,"offene Küste",20],
+  ["Greifswald-Wieck","Ostsee MV",54.096,13.451,300,8,"Ryck/Bodden",8],
+  ["Peenemünde","Ostsee MV",54.140,13.762,220,7,"Peenestrom",15],
+  ["Ueckermünde","Ostsee MV",53.740,14.052,200,10,"Stettiner Haff",80],
+  ["Cuxhaven","Nordsee",53.869,8.710,300,0.5,"Elbmündung (Tide)",50],
+  ["Büsum","Nordsee",54.128,8.857,250,0.6,"Wattenmeer (Tide)",8],
+  ["Husum","Nordsee",54.475,9.052,200,1.0,"Hafenbecken (Tide)",4],
+  ["Wilhelmshaven","Nordsee",53.514,8.148,300,3,"Jadebusen (Tide)",40]
+];
+
+const A_boat=15*10000;
+const el=id=>document.getElementById(id);
+const color=r=>r<1?"#2e9e5b":r<10?"#e6a100":"#c0392b";
+const fmt=x=>x<0.01?x.toExponential(1):x<1?x.toFixed(3):x.toFixed(x<10?2:1);
+
+const sel=el("sub");
+Object.entries(BIO).forEach(([k,v])=>{const o=document.createElement("option");o.value=k;o.textContent=v.name;sel.appendChild(o);});
+sel.value="cybutryn";
+
+function pecFor(h){
+  const b=BIO[sel.value];
+  const L=+el("leach").value, occ=+el("occ").value/100, scale=+el("vol").value;
+  const berths=h[4], tau=h[5], Vw=h[7]*scale;        // Vw in 10⁶ m³
+  const E=L*A_boat*berths*occ, V_L=Vw*1e6*1000, k=Math.log(2)/b.dt50;
+  const PEC=E/(V_L*(1/tau+k));
+  return {PEC, RCR:PEC/b.norm, dens:berths*occ/Vw};   // dens = Emissionsdichte (Boote/10⁶ m³)
+}
+function dataset(){return HARBORS.map(h=>{const p=pecFor(h);return {h,name:h[0],region:h[1],tau:h[5],PEC:p.PEC,RCR:p.RCR,dens:p.dens};});}
+
+// ---------- KARTE ----------
+let map, markers=[];
+function initMap(){
+  map=L.map("map",{zoomControl:true}).setView([54.25,11.6],7);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+    {attribution:"&copy; OpenStreetMap &copy; CARTO",subdomains:"abcd",maxZoom:19}).addTo(map);
+  const legend=L.control({position:"bottomright"});
+  legend.onAdd=()=>{const d=L.DomUtil.create("div","legend");
+    d.innerHTML=`<b>Risikoquotient RCR</b>
+      <div><i style="background:#2e9e5b"></i>&lt; 1 · Norm eingehalten</div>
+      <div><i style="background:#e6a100"></i>1 – 10 · Überschreitung</div>
+      <div><i style="background:#c0392b"></i>&gt; 10 · deutlich</div>
+      <div style="margin-top:5px;color:#6a7a72">Punktgröße ∝ Liegeplätze</div>`;return d;};
+  legend.addTo(map);
+}
+function drawMap(D){
+  markers.forEach(m=>map.removeLayer(m)); markers=[];
+  const b=BIO[sel.value];
+  D.forEach(d=>{
+    const c=color(d.RCR);
+    const m=L.circleMarker([d.h[2],d.h[3]],{radius:Math.max(6,Math.sqrt(d.h[4])/4.5),
+      fillColor:c,color:"#fff",weight:1.5,fillOpacity:.85}).addTo(map);
+    m.bindPopup(`<h3>${d.name}</h3>
+      <div style="color:#6a7a72;margin-bottom:6px">${d.region} · ${d.h[6]}</div>
+      Liegeplätze: <b>${d.h[4]}</b> · τ ≈ <b>${d.tau} d</b> · V<sub>w</sub> ${d.h[7]}·10⁶ m³<br>
+      Emissionsdichte: <b>${d.dens.toFixed(0)}</b> Boote/10⁶ m³<br>
+      Wirkstoff: <b>${b.name}</b><br>
+      PEC ≈ <b>${fmt(d.PEC)} µg/L</b> · Norm ${b.norm} µg/L<br>
+      RCR ≈ <span class="pill" style="background:${c}">${fmt(d.RCR)}</span>`);
+    m.on("mouseover",()=>m.openPopup());
+    markers.push(m);
+  });
+}
+// ---------- STATISTIK ----------
+function stats(a){const n=a.length,s=[...a].sort((x,y)=>x-y);
+  const mean=a.reduce((p,c)=>p+c,0)/n, med=s[Math.floor(n/2)];
+  const sd=Math.sqrt(a.reduce((p,c)=>p+(c-mean)**2,0)/n);
+  const q=p=>s[Math.floor(p*(n-1))];
+  const gmean=Math.exp(a.reduce((p,c)=>p+Math.log(c),0)/n);
+  return {n,mean,med,sd,min:s[0],max:s[n-1],q1:q(0.25),q3:q(0.75),gmean};}
+function pearson(x,y){const n=x.length,mx=x.reduce((a,b)=>a+b)/n,my=y.reduce((a,b)=>a+b)/n;
+  let sxy=0,sx=0,sy=0;for(let i=0;i<n;i++){sxy+=(x[i]-mx)*(y[i]-my);sx+=(x[i]-mx)**2;sy+=(y[i]-my)**2;}
+  return sxy/Math.sqrt(sx*sy);}
+function rank(a){const idx=a.map((v,i)=>[v,i]).sort((p,q)=>p[0]-q[0]);const r=Array(a.length);
+  idx.forEach((p,i)=>r[p[1]]=i+1);return r;}
+function spearman(x,y){return pearson(rank(x),rank(y));}
+
+let charts={};
+function drawStats(D){
+  const rcr=D.map(d=>d.RCR), tau=D.map(d=>d.tau);
+  const st=stats(rcr); const b=BIO[sel.value];
+  const exc=D.filter(d=>d.RCR>1).length, pct=Math.round(exc/D.length*100);
+  el("stTitle").textContent=b.name;
+  el("sN").textContent=st.n; el("sExc").textContent=pct+" %";
+  el("sMed").textContent=fmt(st.med); el("sMax").textContent=fmt(st.max);
+
+  // Klassen
+  const g=D.filter(d=>d.RCR<1).length, am=D.filter(d=>d.RCR>=1&&d.RCR<10).length, rd=D.filter(d=>d.RCR>=10).length;
+  // Regionen (geom. Mittel)
+  const regs=["Nordsee","Ostsee SH","Ostsee MV"];
+  const regMeans=regs.map(r=>{const v=D.filter(d=>d.region===r).map(d=>d.RCR);
+    return Math.exp(v.reduce((p,c)=>p+Math.log(c),0)/v.length);});
+  // Korrelation log-log: Emissionsdichte (Haupttreiber) und τ (sekundär)
+  const dens=D.map(d=>d.dens);
+  const lr=rcr.map(Math.log);
+  el("stCorr").textContent=pearson(dens.map(Math.log),lr).toFixed(3);
+  el("stSpear").textContent=pearson(tau.map(Math.log),lr).toFixed(3);
+
+  // deskriptive Tabelle
+  el("descTable").innerHTML=
+    `<tr><th>Kennzahl</th><th>Wert (RCR)</th></tr>
+     <tr><td>Mittelwert</td><td>${fmt(st.mean)}</td></tr>
+     <tr><td>Geom. Mittel</td><td>${fmt(st.gmean)}</td></tr>
+     <tr><td>Median</td><td>${fmt(st.med)}</td></tr>
+     <tr><td>Std.-Abw.</td><td>${fmt(st.sd)}</td></tr>
+     <tr><td>Min / Max</td><td>${fmt(st.min)} / ${fmt(st.max)}</td></tr>
+     <tr><td>Q1 / Q3 (IQR)</td><td>${fmt(st.q1)} / ${fmt(st.q3)}</td></tr>`;
+
+  // Validierung
+  el("valTable").innerHTML=
+    `<tr><th>Größe</th><th>Wert</th></tr>
+     <tr><td>Modell: % Häfen &gt; Norm</td><td><b>${pct} %</b></td></tr>
+     <tr><td>Real (UBA 2013, Cybutryn)</td><td>70 % (35/50)</td></tr>
+     <tr><td>Bewertungsmaßstab</td><td>${b.norm} µg/L</td></tr>
+     <tr><td>Normtyp</td><td>${b.normType}</td></tr>`;
+  el("valNote").textContent = sel.value==="cybutryn"
+    ? "Bei durchgängiger Cybutryn-Nutzung überschreiten im Modell nahezu alle Häfen die extrem niedrige UQN (0,0025 µg/L) — konsistent mit dem EU-Verbot. Die real gemessenen 70 % (2013) liegen darunter, da bereits Boote umgerüstet bzw. Belegungen niedriger waren (über den Belegungs-Regler nachvollziehbar)."
+    : "Für heutige Wirkstoffe fehlt eine flächendeckende amtliche Vergleichsstatistik; das Screening dient der relativen Priorisierung von Häfen, nicht der absoluten Konzentrationsprognose.";
+
+  // Charts
+  const mk=(id,cfg)=>{if(charts[id])charts[id].destroy();charts[id]=new Chart(el(id),cfg);};
+  mk("chHist",{type:"bar",data:{labels:["RCR < 1","1 – 10","> 10"],
+    datasets:[{data:[g,am,rd],backgroundColor:["#2e9e5b","#e6a100","#c0392b"]}]},
+    options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,title:{display:true,text:"Anzahl Häfen"}}}}});
+  mk("chRegion",{type:"bar",data:{labels:regs,
+    datasets:[{data:regMeans,backgroundColor:regMeans.map(color)}]},
+    options:{indexAxis:"y",plugins:{legend:{display:false}},scales:{x:{type:"logarithmic",title:{display:true,text:"geom. Mittel RCR (log)"}}}}});
+  mk("chScatter",{type:"scatter",data:{datasets:[{
+      data:D.map(d=>({x:d.dens,y:d.RCR,label:d.name,tau:d.tau})),
+      backgroundColor:D.map(d=>color(d.RCR)),pointRadius:6}]},
+    options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.raw.label}: Dichte=${c.raw.x.toFixed(0)}/10⁶m³, τ=${c.raw.tau} d, RCR=${fmt(c.raw.y)}`}}},
+      scales:{x:{type:"logarithmic",title:{display:true,text:"Emissionsdichte (Boote/10⁶ m³, log)"}},
+              y:{type:"logarithmic",title:{display:true,text:"RCR (log)"}}}}});
+}
+
+// ---------- ORCHESTRIERUNG ----------
+function render(){
+  const D=dataset(), b=BIO[sel.value];
+  const exc=D.filter(d=>d.RCR>1).length, pct=Math.round(exc/D.length*100);
+  const rcrs=D.map(d=>d.RCR).sort((a,c)=>a-c), med=rcrs[Math.floor(rcrs.length/2)];
+  el("kHot").textContent=exc; el("kTot").textContent=D.length;
+  el("kPct").textContent=pct+" %"; el("kMed").textContent=fmt(med);
+  el("kNorm").textContent=b.norm+" µg/L"; el("kNorm").title=b.normType;
+  const ranked=[...D].sort((a,c)=>c.RCR-a.RCR);
+  el("rank").innerHTML=ranked.slice(0,8).map((r,i)=>
+    `<div data-lat="${r.h[2]}" data-lon="${r.h[3]}"><span class="r">${i+1}</span>
+     <span class="nm">${r.name}</span><span class="v" style="color:${color(r.RCR)}">${fmt(r.RCR)}</span></div>`).join("");
+  el("rank").querySelectorAll("div").forEach(d=>d.addEventListener("click",()=>{
+    setTab("map"); map.setView([+d.dataset.lat,+d.dataset.lon],11);}));
+  el("banner").innerHTML=`<b>${exc}</b>/${D.length} Häfen über der Norm · ${b.name}`;
+  el("chips").innerHTML=`<span class="chip">Norm ${b.norm} µg/L</span><span class="chip">${b.normType}</span><span class="chip">DT₅₀ ${b.dt50} d</span><span class="chip">${b.status}</span>`;
+  drawMap(D);
+  if(el("stats").classList.contains("show")) drawStats(D);
+}
+
+// Regler
+const setLeachDefault=()=>{el("leach").value=BIO[sel.value].leach;};
+const syncLabels=()=>{el("leachV").textContent=el("leach").value;el("occV").textContent=el("occ").value;el("volV").textContent=el("vol").value;};
+sel.addEventListener("change",()=>{setLeachDefault();syncLabels();render();});
+["leach","occ","vol"].forEach(id=>el(id).addEventListener("input",()=>{syncLabels();render();}));
+
+// Szenario
+const scNotes={
+  hist:"Vor dem Verbot 2017 war Cybutryn Standard. Die reale UBA-Studie 2013 fand in 35 von 50 Häfen UQN-Überschreitungen — v. a. in gering durchspülten Becken.",
+  today:"Nach dem Cybutryn-Verbot dominieren Kupfer plus schnell abbaubare Co-Biozide (DCOIT, Zinkpyrithion). Wähle diese oben, um das heutige Profil zu sehen."
+};
+
+document.querySelectorAll(".seg button").forEach(bt=>bt.addEventListener("click",()=>{
+  document.querySelectorAll(".seg button").forEach(x=>x.classList.remove("on"));bt.classList.add("on");
+  el("scNote").textContent=scNotes[bt.dataset.sc];
+  sel.value=bt.dataset.sc==="hist"?"cybutryn":"copper";
+  setLeachDefault();syncLabels();render();
+}));
+
+// Tabs
+function setTab(t){
+  el("tabMap").classList.toggle("on",t==="map");
+  el("tabStat").classList.toggle("on",t==="stat");
+  el("stats").classList.toggle("show",t==="stat");
+  el("map").classList.toggle("hide",t==="stat");
+  el("banner").style.display=t==="stat"?"none":"block";
+  if(t==="map") setTimeout(()=>map.invalidateSize(),50);
+  if(t==="stat") drawStats(dataset());
+}
+el("tabMap").addEventListener("click",()=>setTab("map"));
+el("tabStat").addEventListener("click",()=>setTab("stat"));
+
+// ---------- ROBUSTER LOADER (lokal -> mehrere CDNs) ----------
+function loadScript(urls){return new Promise((res,rej)=>{let i=0;(function go(){
+  if(i>=urls.length){rej(new Error("keine Quelle erreichbar"));return;}
+  const s=document.createElement("script");s.src=urls[i++];s.async=false;
+  s.onload=()=>res(); s.onerror=go; document.head.appendChild(s);
+})();});}
+function loadCSS(urls){urls.forEach(u=>{const l=document.createElement("link");l.rel="stylesheet";l.href=u;document.head.appendChild(l);});}
+
+function boot(){
+  if(window.HARBORS_REAL && window.HARBORS_REAL.length){HARBORS=window.HARBORS_REAL;}
+  initMap();
+  setLeachDefault(); el("scNote").textContent=scNotes.hist; syncLabels(); render();
+  setTimeout(()=>{try{map.invalidateSize();}catch(e){}},80);
+}
+
+loadCSS([
+  "vendor/leaflet.css",
+  "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css",
+  "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+]);
+Promise.all([
+  (typeof L!=="undefined")?Promise.resolve():loadScript([
+    "vendor/leaflet.js",
+    "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js",
+    "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"
+  ]),
+  (typeof Chart!=="undefined")?Promise.resolve():loadScript([
+    "vendor/chart.umd.min.js",
+    "https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js",
+    "https://unpkg.com/chart.js@4.4.1/dist/chart.umd.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"
+  ])
+]).then(boot).catch(err=>{
+  console.error(err);
+  document.getElementById("map").innerHTML =
+    '<div style="padding:44px;font-family:sans-serif;color:#334;max-width:520px">'+
+    '<h3 style="margin:0 0 8px">Karte konnte nicht geladen werden</h3>'+
+    '<p style="line-height:1.6">Die Kartenbibliothek (Leaflet) ist nicht erreichbar - meist bei Offline-Nutzung oder blockierten CDNs.</p>'+
+    '<p style="line-height:1.6">Loesung: <code>python fetch_marinas.py</code> ausfuehren (laedt Leaflet/Chart.js nach <code>vendor/</code> und echte Hafendaten nach <code>data/</code>), danach neu laden. Oder mit Internetverbindung oeffnen.</p></div>';
+});
+</script>
+</body>
+</html>

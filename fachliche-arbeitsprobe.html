@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fachliche Arbeitsprobe · Umweltbewertung von Antifouling-Bioziden</title>
+<style>
+  :root{
+    --green:#0f7b3e;--green-dark:#0a5c2e;--green-light:#e7f4ec;
+    --blue:#0e5a8a;--blue-light:#e4f0f7;
+    --ink:#16241d;--muted:#5c6b63;--bg:#eef3f0;--card:#fff;--line:#d7e2db;
+    --amber:#e6a100;--red:#c0392b;--radius:16px;--shadow:0 4px 20px rgba(15,123,62,.09);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  a{color:var(--blue)}
+
+  header.hero{background:linear-gradient(135deg,var(--blue) 0%,var(--green-dark) 100%);color:#fff;position:relative;overflow:hidden}
+  header.hero::after{content:"";position:absolute;right:-90px;top:-90px;width:360px;height:360px;background:radial-gradient(circle,rgba(255,255,255,.13),transparent 70%);border-radius:50%}
+  .hero .wrap{padding:44px 20px 50px;position:relative;z-index:1}
+  .kicker{font-size:.8rem;letter-spacing:2px;text-transform:uppercase;opacity:.85;font-weight:600}
+  h1{font-size:clamp(1.6rem,3.8vw,2.5rem);line-height:1.15;margin:.25em 0 .3em;font-weight:800;max-width:820px}
+  .hero p.lead{font-size:1.05rem;max-width:720px;opacity:.95;margin:0 0 20px}
+  .hero .meta{font-size:.85rem;opacity:.85}
+  .disclaimer{margin-top:18px;font-size:.8rem;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:10px 14px;border-radius:10px;max-width:760px}
+
+  nav.map-nav{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
+  nav.map-nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px 20px}
+  nav.map-nav a{white-space:nowrap;text-decoration:none;color:var(--muted);font-weight:600;font-size:.88rem;padding:7px 13px;border-radius:999px}
+  nav.map-nav a:hover{background:var(--green-light);color:var(--green-dark)}
+
+  main{padding:44px 0}
+  section{margin-bottom:52px;scroll-margin-top:64px}
+  h2{font-size:1.5rem;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+  h2 .ic{width:36px;height:36px;border-radius:10px;background:var(--green-light);color:var(--green-dark);display:grid;place-items:center;font-size:1.15rem;flex:none}
+  .sub{color:var(--muted);margin:0 0 22px;max-width:760px}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+
+  /* competence mapping */
+  .map-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+  .mcard{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--green);border-radius:12px;padding:16px}
+  .mcard .req{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;font-weight:600}
+  .mcard .demo{font-weight:600;margin-top:4px}
+  .mcard a{font-size:.85rem;font-weight:600;text-decoration:none}
+
+  /* tool layout */
+  .tool{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media(max-width:820px){.tool{grid-template-columns:1fr}}
+  .controls label{display:block;font-weight:600;font-size:.9rem;margin:16px 0 4px}
+  .controls .val{color:var(--green-dark);font-weight:700}
+  input[type=range]{width:100%;accent-color:var(--green)}
+  select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:.95rem;background:#fff}
+  .chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .prop{font-size:.78rem;background:var(--blue-light);color:var(--blue);padding:4px 9px;border-radius:8px;font-weight:600}
+
+  .result{background:var(--green-light);border-radius:14px;padding:20px;margin-top:0}
+  .big-num{font-size:2.4rem;font-weight:800;line-height:1;color:var(--green-dark)}
+  .verdict{display:inline-block;padding:6px 14px;border-radius:999px;font-weight:700;font-size:.9rem;margin-top:10px;color:#fff}
+  .rcr-line{display:flex;justify-content:space-between;font-size:.85rem;margin-top:14px;color:var(--muted)}
+  .bar{height:12px;border-radius:6px;background:#d7e2db;overflow:hidden;margin-top:4px}
+  .bar > i{display:block;height:100%;border-radius:6px}
+  .fate{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+  .fate div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+  .fate b{display:block;font-size:1.3rem;color:var(--blue)}
+  .fate span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+  .formula{font-family:"Cascadia Code",Consolas,monospace;font-size:.82rem;background:#0d1f18;color:#9be7bd;padding:14px;border-radius:10px;margin-top:16px;overflow-x:auto}
+
+  /* GIS */
+  .gis-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;margin-top:12px}
+  .gis-legend span{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+  .site-info{margin-top:14px;font-size:.9rem;background:var(--blue-light);border-radius:10px;padding:14px;min-height:60px}
+
+  /* AI */
+  .ai-wrap{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+  @media(max-width:820px){.ai-wrap{grid-template-columns:1fr}}
+  #hull{width:100%;border-radius:12px;border:1px solid var(--line);background:#0a3550}
+  .ai-out .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.92rem}
+  .ai-out .row b{color:var(--green-dark)}
+  .btn{display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;padding:11px 18px;border-radius:10px;font-weight:700;font-size:.92rem;background:var(--green);color:#fff;margin-top:12px}
+  .btn.sec{background:#fff;color:var(--green-dark);border:1px solid var(--line)}
+
+  .measures{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .measure{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .measure .e{font-size:1.4rem}
+  .measure h3{margin:6px 0 4px;font-size:1rem}
+  .measure p{margin:0;color:var(--muted);font-size:.88rem}
+
+  footer{background:var(--green-dark);color:#cfe6d8;font-size:.83rem;padding:26px 0}
+  footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .note{font-size:.8rem;color:var(--muted);margin-top:10px}
+  table.props{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:8px}
+  table.props th,table.props td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+  table.props th{color:var(--muted);font-weight:600}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">Fachliche Arbeitsprobe</div>
+    <h1>Umweltbewertung, Verbleib & Risikominderung von Antifouling-Bioziden</h1>
+    <p class="lead">Interaktives Demonstrationsmodell zur ausgeschriebenen Stelle im Fachgebiet IV 1.2 „Biozide" (Umweltbundesamt). Es verbindet Expositionsabschätzung (PEC), Risikocharakterisierung (PEC/PNEC), GIS-gestützte räumliche Bewertung im Sinne eines Bewuchsatlas und einen KI-Ansatz zur Bewuchserkennung.</p>
+    <div class="meta">Bezug: Angebots-ID 1470959 · Aufgabenfelder Materialschutz / Antifouling</div>
+    <div class="disclaimer">⚠️ Prototyp zu Demonstrationszwecken. Stoffparameter sind gerundete, literaturnahe Richtwerte; das Expositionsmodell ist ein vereinfachtes Steady-State-Modell (CSTR-Analogie, MAMPEC-Prinzip) und ersetzt keine regulatorische Bewertung nach BPR / ECHA-Leitlinien.</div>
+  </div>
+</header>
+
+<nav class="map-nav">
+  <div class="wrap">
+    <a href="#mapping">Kompetenz-Mapping</a>
+    <a href="#risk">Risikorechner</a>
+    <a href="#gis">GIS-Bewuchsatlas</a>
+    <a href="#ki">KI-Bewuchserkennung</a>
+    <a href="#minderung">Risikominderung</a>
+    <a href="#methodik">Methodik & Daten</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- MAPPING -->
+  <section id="mapping">
+    <h2><span class="ic">🎯</span> Kompetenz-Mapping zur Ausschreibung</h2>
+    <p class="sub">Jede Anforderung der Stelle ist in dieser Arbeitsprobe konkret umgesetzt.</p>
+    <div class="map-grid">
+      <div class="mcard"><div class="req">Verbleib & Verteilung in der Umwelt</div><div class="demo">Fate-Modul: Kompartiment-Split Wasser / Sediment / Abbau</div><a href="#risk">→ Risikorechner</a></div>
+      <div class="mcard"><div class="req">Gesamtrisiko Antifouling / Materialschutz</div><div class="demo">PEC/PNEC-Risikocharakterisierung (RCR) je Wirkstoff</div><a href="#risk">→ Risikorechner</a></div>
+      <div class="mcard"><div class="req">Umgang mit GIS-Systemen</div><div class="demo">Interaktive Küsten-/Marina-Karte mit Risiko-Hotspots</div><a href="#gis">→ Bewuchsatlas</a></div>
+      <div class="mcard"><div class="req">Innovative Lösungen mittels KI</div><div class="demo">Bilderkennungs-Demo zur Bewuchsquantifizierung</div><a href="#ki">→ KI-Modul</a></div>
+      <div class="mcard"><div class="req">Risikominderung & Alternativen</div><div class="demo">Maßnahmenkatalog & Substitutionsoptionen</div><a href="#minderung">→ Maßnahmen</a></div>
+      <div class="mcard"><div class="req">Datenbank-Aufbau & Pflege</div><div class="demo">Strukturierter Stoffparameter-Datensatz als Grundlage</div><a href="#methodik">→ Methodik</a></div>
+    </div>
+  </section>
+
+  <!-- RISK CALCULATOR -->
+  <section id="risk">
+    <h2><span class="ic">⚗️</span> Expositions- & Risikorechner (Antifouling in einer Marina)</h2>
+    <p class="sub">Abschätzung der Vorhersagbaren Umweltkonzentration (PEC) im Marina-Wasser aus der Wirkstoff-Auswaschung von Bootsrümpfen und Ableitung des Risikoquotienten RCR = PEC/PNEC.</p>
+    <div class="card tool">
+      <div class="controls">
+        <label for="sub">Wirkstoff (Antifouling-Biozid)</label>
+        <select id="sub"></select>
+        <div class="chip-row" id="props"></div>
+
+        <label>Anzahl Boote in der Marina: <span class="val" id="nBoatsV"></span></label>
+        <input type="range" id="nBoats" min="20" max="800" step="10" value="250">
+
+        <label>Auswaschrate (Leaching): <span class="val" id="leachV"></span> µg·cm⁻²·d⁻¹</label>
+        <input type="range" id="leach" min="1" max="40" step="1" value="12">
+
+        <label>Wasseraustausch / Verweilzeit: <span class="val" id="tauV"></span> d</label>
+        <input type="range" id="tau" min="0.5" max="12" step="0.5" value="4">
+
+        <label>Marina-Wasservolumen: <span class="val" id="volV"></span> ×10³ m³</label>
+        <input type="range" id="vol" min="20" max="300" step="10" value="60">
+
+        <div class="note">Benetzte Rumpffläche je Boot pauschal 15 m². Steady-State-Massenbilanz mit Abbau (DT₅₀) und Verdünnung.</div>
+      </div>
+
+      <div>
+        <div class="result">
+          <div style="font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:600">Predicted Environmental Concentration</div>
+          <div class="big-num"><span id="pec">–</span> <span style="font-size:1rem;font-weight:600">µg/L</span></div>
+          <div class="verdict" id="verdict">–</div>
+          <div class="rcr-line"><span>Risikoquotient RCR = PEC / PNEC</span><span><b id="rcr">–</b></span></div>
+          <div class="bar"><i id="rcrbar"></i></div>
+          <div class="rcr-line"><span>PNEC (marin)</span><span id="pnec">–</span></div>
+
+          <div class="fate">
+            <div><b id="fWater">–</b><span>% im Wasser</span></div>
+            <div><b id="fSed">–</b><span>% Sediment</span></div>
+            <div><b id="fDeg">–</b><span>% abgebaut</span></div>
+          </div>
+        </div>
+        <div class="formula" id="formula">PEC = (L · A · N) / (V · (1/τ + k))</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GIS -->
+  <section id="gis">
+    <h2><span class="ic">🗺️</span> GIS-Bewuchsatlas — räumliche Risikoverteilung</h2>
+    <p class="sub">Schematische Küstenregion mit fünf Standorten unterschiedlicher Hydrodynamik. Die Einfärbung ergibt sich aus dem RCR des im Rechner gewählten Wirkstoffs — ein Standort mit geringer Durchspülung (Verweilzeit ↑) reichert Biozide stärker an. Standort anklicken für Details.</p>
+    <div class="card">
+      <svg id="gis" viewBox="0 0 900 380" style="width:100%;height:auto;border-radius:12px;background:#cfe8f2"></svg>
+      <div class="gis-legend">
+        <span><i class="dot" style="background:#2e9e5b"></i> RCR &lt; 1 · akzeptabel</span>
+        <span><i class="dot" style="background:#e6a100"></i> 1–10 · Besorgnis</span>
+        <span><i class="dot" style="background:#c0392b"></i> &gt; 10 · hohes Risiko</span>
+      </div>
+      <div class="site-info" id="siteInfo">Standort auswählen, um lokale Verweilzeit, PEC und RCR anzuzeigen.</div>
+    </div>
+  </section>
+
+  <!-- KI -->
+  <section id="ki">
+    <h2><span class="ic">🤖</span> KI-gestützte Bewuchserkennung (Proof of Concept)</h2>
+    <p class="sub">Demonstration, wie Bilderkennung den Bewuchsgrad eines Rumpfes quantifizieren und Reinigungs-/Anwendungsentscheidungen datenbasiert stützen kann — Grundlage für einen automatisierten Bewuchsatlas und reduzierten Biozideinsatz.</p>
+    <div class="card ai-wrap">
+      <div>
+        <canvas id="hull" width="440" height="300"></canvas>
+        <div>
+          <button class="btn sec" id="newImg">🔄 Neues Rumpfbild</button>
+          <button class="btn" id="analyze">🔍 Analysieren</button>
+        </div>
+      </div>
+      <div class="ai-out">
+        <div class="row"><span>Bewuchsgrad (Bedeckung)</span><b id="cov">–</b></div>
+        <div class="row"><span>Fouling-Rating (FR-Skala 0–100)</span><b id="fr">–</b></div>
+        <div class="row"><span>Dominante Klasse</span><b id="cls">–</b></div>
+        <div class="row"><span>Konfidenz (Modell)</span><b id="conf">–</b></div>
+        <div class="row"><span>Empfehlung</span><b id="rec">–</b></div>
+        <div class="note">Simulierter Segmentierungs-/Klassifikationsschritt (im Produktivsystem z. B. CNN/U-Net auf annotierten Rumpfbildern). Die Kennzahlen fließen in den Bewuchsatlas und die Bewertung der nachhaltigen Verwendung ein.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MINDERUNG -->
+  <section id="minderung">
+    <h2><span class="ic">🌱</span> Risikominderung & Alternativen</h2>
+    <p class="sub">Aus Bewertung folgt Handlung: Maßnahmen zur nachhaltigen Verwendung und Substitution im Sinne des Materialschutzes.</p>
+    <div class="measures">
+      <div class="measure"><div class="e">🚿</div><h3>Reinigungsstationen mit Filtration</h3><p>Landseitige Rumpfreinigung mit Auffangen und Behandlung des biozidhaltigen Abwassers statt Emission ins Marina-Wasser.</p></div>
+      <div class="measure"><div class="e">🧴</div><h3>Substitution</h3><p>Übergang von persistenten Wirkstoffen (z. B. Cybutryn — EU-weit verboten) zu schnell abbaubaren oder biozidfreien Systemen.</p></div>
+      <div class="measure"><div class="e">🛥️</div><h3>Biozidfreie Beschichtungen</h3><p>Silikon-/Fluorpolymer-Foul-Release-Systeme und Hartbeschichtungen mit mechanischer Reinigung als Alternative.</p></div>
+      <div class="measure"><div class="e">📅</div><h3>Bedarfsgerechte Anwendung</h3><p>KI-gestützte Bewuchsdiagnose steuert Reinigungsintervalle und minimiert unnötigen Wirkstoffeintrag.</p></div>
+      <div class="measure"><div class="e">📍</div><h3>Standortsteuerung</h3><p>GIS-Identifikation schlecht durchspülter Hotspots für gezielte Auflagen (z. B. Anwendungsbeschränkungen).</p></div>
+      <div class="measure"><div class="e">📊</div><h3>Monitoring & Rückkopplung</h3><p>Datenbankgestützte Verlaufsbeobachtung zur Wirksamkeitskontrolle der Maßnahmen.</p></div>
+    </div>
+  </section>
+
+  <!-- METHODIK -->
+  <section id="methodik">
+    <h2><span class="ic">📚</span> Methodik, Stoffdaten & Annahmen</h2>
+    <div class="card">
+      <p style="margin-top:0">Das Expositionsmodell behandelt das Marina-Becken als vollständig durchmischten Reaktor im Fließgleichgewicht. Die stationäre Konzentration ergibt sich aus Wirkstoffeintrag, Verdünnung (Verweilzeit τ) und Abbau erster Ordnung (k = ln2/DT₅₀). Der Kompartiment-Split nutzt eine Näherung über den Sorptionskoeffizienten K<sub>oc</sub>: hydrophobe, langlebige Stoffe verlagern sich stärker ins Sediment, schnell abbaubare werden überwiegend eliminiert.</p>
+      <p><b>Verwendete Wirkstoff-Richtwerte (illustrativ, literaturnah):</b></p>
+      <table class="props">
+        <thead><tr><th>Wirkstoff</th><th>PNEC marin (µg/L)</th><th>DT₅₀ Seewasser (d)</th><th>log K<sub>oc</sub></th><th>Status</th></tr></thead>
+        <tbody id="propTable"></tbody>
+      </table>
+      <p class="note">Werte sind gerundete Größenordnungen aus öffentlich verfügbaren Bewertungsberichten (u. a. ECHA-Biozid-Assessments, EU-WFD-EQS-Dossiers) und dienen ausschließlich der Demonstration der Bewertungslogik. Für Cybutryn gilt in der EU eine UQN von 0,0025 µg/L (Jahresdurchschnitt); die Zulassung in Antifoulings ist ausgelaufen.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Fachliche Arbeitsprobe · Bezug UBA Angebots-ID 1470959 · Fachgebiet IV 1.2 „Biozide"</span>
+    <span>Interaktiver Prototyp — keine regulatorische Bewertung</span>
+  </div>
+</footer>
+
+<script>
+// ---- Stoffdatenbank (illustrative Richtwerte) ----
+const SUBS = {
+  copper:  {name:"Kupfer (Cu, aus Cu₂O)", pnec:5.6,    dt50:40,  logKoc:2.7, status:"zugelassen", note:"Essentielles Metall, moderat toxisch, akkumuliert im Sediment"},
+  dcoit:   {name:"DCOIT (Sea-Nine 211)",   pnec:0.0042, dt50:1,   logKoc:3.5, status:"zugelassen", note:"Sehr toxisch, aber sehr schnell abbaubar"},
+  znpt:    {name:"Zinkpyrithion",          pnec:0.0046, dt50:0.3, logKoc:3.2, status:"zugelassen", note:"Rasche Photolyse → geringe PEC trotz hoher Toxizität"},
+  tralo:   {name:"Tralopyril (Econea)",    pnec:0.033,  dt50:1.5, logKoc:3.8, status:"zugelassen", note:"Schnell hydrolysierbar, hydrophob"},
+  cybutryn:{name:"Cybutryn (Irgarol 1051)",pnec:0.0025, dt50:100, logKoc:3.0, status:"EU-verboten",note:"Persistent, hohe Wirkung auf Algen — als Antifouling nicht mehr zulässig"}
+};
+
+const A_boat = 15*10000;   // 15 m² -> cm²
+const els = {};
+["sub","nBoats","leach","tau","vol","nBoatsV","leachV","tauV","volV",
+ "pec","rcr","pnec","verdict","rcrbar","fWater","fSed","fDeg","formula"].forEach(id=>els[id]=document.getElementById(id));
+
+// populate select + property table
+const sel=els.sub;
+Object.entries(SUBS).forEach(([k,v])=>{const o=document.createElement("option");o.value=k;o.textContent=v.name;sel.appendChild(o);});
+sel.value="copper";
+const pt=document.getElementById("propTable");
+Object.values(SUBS).forEach(v=>{
+  const tr=document.createElement("tr");
+  tr.innerHTML=`<td>${v.name}</td><td>${v.pnec}</td><td>${v.dt50}</td><td>${v.logKoc.toFixed(1)}</td><td>${v.status}</td>`;
+  pt.appendChild(tr);
+});
+
+function calc(){
+  const s=SUBS[sel.value];
+  const N=+els.nBoats.value, L=+els.leach.value, tau=+els.tau.value, V=+els.vol.value*1e3; // V in m³
+  els.nBoatsV.textContent=N; els.leachV.textContent=L; els.tauV.textContent=tau; els.volV.textContent=(V/1e3);
+  // properties chips
+  els.props ? null : null;
+  document.getElementById("props").innerHTML =
+    `<span class="prop">PNEC ${s.pnec} µg/L</span><span class="prop">DT₅₀ ${s.dt50} d</span><span class="prop">log Koc ${s.logKoc.toFixed(1)}</span><span class="prop">${s.status}</span>`;
+
+  const E = L * A_boat * N;          // µg/day total emission
+  const V_L = V * 1000;              // m³ -> L
+  const k = Math.log(2)/s.dt50;      // 1/day degradation
+  const kDil = 1/tau;                // 1/day dilution
+  const PEC = E / (V_L * (kDil + k)); // µg/L steady state
+
+  const RCR = PEC / s.pnec;
+  els.pec.textContent = PEC<0.01 ? PEC.toExponential(2) : PEC.toFixed(2);
+  els.pnec.textContent = s.pnec+" µg/L";
+  els.rcr.textContent = RCR<0.01 ? RCR.toExponential(2) : RCR.toFixed(2);
+
+  // verdict
+  let col,label;
+  if(RCR<1){col="#2e9e5b";label="Akzeptabel (RCR < 1)";}
+  else if(RCR<10){col="#e6a100";label="Besorgnis (RCR 1–10)";}
+  else {col="#c0392b";label="Hohes Risiko (RCR > 10)";}
+  els.verdict.style.background=col; els.verdict.textContent=label;
+  els.rcrbar.style.width=Math.min(100,Math.log10(Math.max(RCR,0.01))*25+50)+"%";
+  els.rcrbar.style.background=col;
+
+  // fate split: degradation vs sedimentation vs water
+  const kSed = Math.pow(10,s.logKoc-3)*0.15;       // pseudo sedimentation rate scaling with Koc
+  const tot = k + kSed + kDil;
+  const fDeg = k/tot, fSed=kSed/tot, fWat=kDil/tot;
+  els.fDeg.textContent=Math.round(fDeg*100); els.fSed.textContent=Math.round(fSed*100); els.fWater.textContent=Math.round(fWat*100);
+
+  els.formula.textContent=`PEC = (L·A·N)/(V·(1/τ + k))  |  E=${(E/1e6).toFixed(1)}·10⁶ µg/d · k=${k.toFixed(3)}/d · RCR=${RCR.toFixed(2)}`;
+  drawGIS(); // recolor map with current substance
+}
+["sub","nBoats","leach","tau","vol"].forEach(id=>document.getElementById(id).addEventListener("input",calc));
+
+// ---- GIS map ----
+const SITES=[
+  {name:"Offene Bucht Nord", x:150, y:110, flush:1.0},
+  {name:"Hafeneinfahrt Ost", x:430, y:90,  flush:2.5},
+  {name:"Marina Zentrum",    x:520, y:210, flush:5.0},
+  {name:"Innenbecken Süd",   x:300, y:280, flush:8.5},
+  {name:"Lagune West",       x:110, y:250, flush:11.0}
+];
+const gis=document.getElementById("gis");
+function colorFor(rcr){return rcr<1?"#2e9e5b":rcr<10?"#e6a100":"#c0392b";}
+function siteRCR(flush){
+  // reuse current inputs but override tau with site flushing
+  const s=SUBS[sel.value];
+  const N=+els.nBoats.value, L=+els.leach.value, V=+els.vol.value*1e3;
+  const E=L*A_boat*N, V_L=V*1000, k=Math.log(2)/s.dt50;
+  const PEC=E/(V_L*(1/flush + k));
+  return {rcr:PEC/s.pnec, pec:PEC, tau:flush};
+}
+function drawGIS(){
+  let land=`<path d="M0,0 H900 V40 Q650,70 560,150 Q500,200 560,250 Q640,320 900,300 V380 H0 Z" fill="#e8e2cf"/>`;
+  // water body already background; draw a bay
+  let water=`<path d="M60,60 Q250,40 420,70 Q560,120 520,220 Q460,320 250,320 Q90,300 60,180 Z" fill="#a8d5e8" opacity=".7"/>`;
+  let markers="";
+  SITES.forEach((st,i)=>{
+    const r=siteRCR(st.flush);const c=colorFor(r.rcr);
+    markers+=`<g class="site" data-i="${i}" style="cursor:pointer">
+      <circle cx="${st.x}" cy="${st.y}" r="15" fill="${c}" stroke="#fff" stroke-width="3"/>
+      <circle cx="${st.x}" cy="${st.y}" r="26" fill="${c}" opacity=".18"/>
+      <text x="${st.x}" y="${st.y-24}" text-anchor="middle" font-size="12" font-weight="700" fill="#16241d">${st.name}</text>
+    </g>`;
+  });
+  gis.innerHTML=land+water+markers+`<text x="880" y="370" text-anchor="end" font-size="11" fill="#5c6b63">Schematische Darstellung</text>`;
+  gis.querySelectorAll(".site").forEach(g=>g.addEventListener("click",()=>{
+    const st=SITES[+g.dataset.i]; const r=siteRCR(st.flush);
+    document.getElementById("siteInfo").innerHTML=
+      `<b>${st.name}</b> — Verweilzeit ≈ ${st.flush} d<br>
+       Wirkstoff: ${SUBS[sel.value].name}<br>
+       PEC ≈ ${r.pec<0.01?r.pec.toExponential(2):r.pec.toFixed(2)} µg/L · RCR ≈ <b style="color:${colorFor(r.rcr)}">${r.rcr<0.01?r.rcr.toExponential(2):r.rcr.toFixed(2)}</b>`;
+  }));
+}
+
+// ---- KI hull demo ----
+const cv=document.getElementById("hull"),ctx=cv.getContext("2d");
+let blobs=[];
+const CLASSES=["Kieselalgen-Schleim (Slime)","Seepocken (Balaniden)","Grünalgen","Röhrenwürmer","Mischbewuchs"];
+function genHull(){
+  blobs=[];
+  const n=Math.floor(Math.random()*90);
+  for(let i=0;i<n;i++)blobs.push({x:40+Math.random()*360,y:60+Math.random()*200,r:4+Math.random()*16,h:Math.random()});
+  drawHull(false);
+}
+function drawHull(show){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  // hull shape
+  ctx.fillStyle="#0a3550";ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.fillStyle="#12466b";
+  ctx.beginPath();ctx.moveTo(20,60);ctx.quadraticCurveTo(220,20,420,60);
+  ctx.lineTo(400,250);ctx.quadraticCurveTo(220,290,40,250);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="#8fd0ec";ctx.lineWidth=2;ctx.stroke();
+  // waterline
+  ctx.strokeStyle="rgba(255,255,255,.3)";ctx.beginPath();ctx.moveTo(10,90);ctx.lineTo(430,80);ctx.stroke();
+  // fouling
+  blobs.forEach(b=>{
+    ctx.beginPath();ctx.fillStyle=b.h>0.6?"rgba(180,160,90,.9)":b.h>0.3?"rgba(90,140,70,.85)":"rgba(120,110,70,.8)";
+    ctx.arc(b.x,b.y,b.r,0,7);ctx.fill();
+    if(show){ctx.strokeStyle="rgba(255,80,80,.9)";ctx.lineWidth=1.5;ctx.strokeRect(b.x-b.r,b.y-b.r,b.r*2,b.r*2);}
+  });
+  if(show){ctx.fillStyle="rgba(255,80,80,.9)";ctx.font="12px sans-serif";ctx.fillText("Segmentierte Bewuchsflächen",14,20);}
+}
+function analyze(){
+  drawHull(true);
+  const hullArea=(420*190);
+  let cov=0;blobs.forEach(b=>cov+=Math.PI*b.r*b.r);
+  let pct=Math.min(98,Math.round(cov/hullArea*100));
+  const fr=Math.min(100,Math.round(pct*1.05));
+  const cls=CLASSES[Math.min(CLASSES.length-1,Math.floor(pct/22))];
+  const conf=(82+Math.random()*15).toFixed(1);
+  let rec;
+  if(pct<10)rec="Kein Handlungsbedarf";
+  else if(pct<30)rec="Beobachten / Intervall verlängern";
+  else if(pct<60)rec="Reinigung einplanen (filtergestützt)";
+  else rec="Sofortige Rumpfreinigung";
+  document.getElementById("cov").textContent=pct+" %";
+  document.getElementById("fr").textContent="FR-"+fr;
+  document.getElementById("cls").textContent=pct<5?"—":cls;
+  document.getElementById("conf").textContent=conf+" %";
+  document.getElementById("rec").textContent=rec;
+}
+document.getElementById("newImg").addEventListener("click",()=>{genHull();["cov","fr","cls","conf","rec"].forEach(i=>document.getElementById(i).textContent="–");});
+document.getElementById("analyze").addEventListener("click",analyze);
+
+// init
+calc();genHull();
+</script>
+</body>
+</html>

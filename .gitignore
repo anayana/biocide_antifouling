@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+
+# Persönliche Bewerbungsunterlagen – nicht veröffentlichen
+Anschreiben_*.docx

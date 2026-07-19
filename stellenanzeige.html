@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wissenschaftliche*r Mitarbeiter*in – Biozide | Umweltbundesamt</title>
+<style>
+  :root{
+    --green:#0f7b3e;
+    --green-dark:#0a5c2e;
+    --green-light:#e7f4ec;
+    --ink:#1b2b22;
+    --muted:#5c6b63;
+    --bg:#f4f7f5;
+    --card:#ffffff;
+    --line:#dbe6de;
+    --accent:#f2a900;
+    --radius:16px;
+    --shadow:0 4px 20px rgba(15,123,62,.08);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.6;
+  }
+  a{color:inherit}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+
+  /* Top bar */
+  .topbar{background:var(--green-dark);color:#fff;font-size:.82rem}
+  .topbar .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;height:40px;flex-wrap:wrap}
+  .topbar a{color:#d8f0e2;text-decoration:none}
+  .topbar a:hover{color:#fff}
+
+  /* Hero */
+  header.hero{
+    background:linear-gradient(135deg,var(--green) 0%,var(--green-dark) 100%);
+    color:#fff;position:relative;overflow:hidden;
+  }
+  header.hero::after{
+    content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;
+    background:radial-gradient(circle,rgba(255,255,255,.14),transparent 70%);border-radius:50%;
+  }
+  .hero .wrap{padding:46px 20px 54px;position:relative;z-index:1}
+  .agency{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+  .agency .logo{
+    width:46px;height:46px;border-radius:12px;background:#fff;color:var(--green-dark);
+    display:grid;place-items:center;font-weight:800;font-size:1.15rem;letter-spacing:-1px;
+  }
+  .agency .name{font-weight:600;font-size:1rem;opacity:.95}
+  .agency .name small{display:block;font-weight:400;font-size:.78rem;opacity:.8}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  .badge{
+    background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);
+    padding:5px 12px;border-radius:999px;font-size:.78rem;font-weight:500;backdrop-filter:blur(4px)
+  }
+  h1{font-size:clamp(1.7rem,4vw,2.7rem);line-height:1.15;margin:.2em 0 .35em;font-weight:800}
+  .hero p.lead{font-size:1.08rem;max-width:620px;opacity:.95;margin:0 0 26px}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;
+    padding:13px 22px;border-radius:999px;font-size:.96rem;font-weight:700;text-decoration:none;transition:.2s
+  }
+  .btn-primary{background:var(--accent);color:#3a2a00}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(242,169,0,.4)}
+  .btn-ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4)}
+  .btn-ghost:hover{background:rgba(255,255,255,.24)}
+
+  /* Countdown */
+  .countdown{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+  .cd-box{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:10px 16px;text-align:center;min-width:74px}
+  .cd-box b{display:block;font-size:1.5rem;font-weight:800;line-height:1}
+  .cd-box span{font-size:.7rem;text-transform:uppercase;letter-spacing:.5px;opacity:.85}
+  .cd-label{font-size:.82rem;opacity:.85;margin-top:14px}
+
+  /* Quick facts */
+  .facts{margin-top:-28px;position:relative;z-index:2}
+  .facts .grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:22px
+  }
+  .fact{display:flex;flex-direction:column;gap:2px}
+  .fact .k{font-size:.74rem;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:600}
+  .fact .v{font-size:1rem;font-weight:700;color:var(--green-dark)}
+
+  main{padding:54px 0}
+  section{margin-bottom:46px}
+  h2{font-size:1.5rem;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+  h2 .ic{width:34px;height:34px;border-radius:9px;background:var(--green-light);color:var(--green-dark);display:grid;place-items:center;font-size:1.1rem;flex:none}
+  .sec-sub{color:var(--muted);margin:0 0 22px;font-size:.98rem}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+  ul.clean{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+  ul.clean li{position:relative;padding-left:30px}
+  ul.clean li::before{
+    content:"";position:absolute;left:0;top:9px;width:14px;height:14px;border-radius:4px;
+    background:var(--green-light);border:2px solid var(--green)
+  }
+  ul.nested{list-style:none;margin:10px 0 0;padding-left:30px;display:grid;gap:8px;color:var(--muted)}
+  ul.nested li{position:relative;padding-left:20px;font-size:.94rem}
+  ul.nested li::before{content:"›";position:absolute;left:0;color:var(--green);font-weight:800}
+
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media(max-width:760px){.two-col{grid-template-columns:1fr}}
+
+  .benefits{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .benefit{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .benefit .emoji{font-size:1.5rem}
+  .benefit h3{margin:8px 0 4px;font-size:1.02rem}
+  .benefit p{margin:0;color:var(--muted);font-size:.92rem}
+
+  /* Contact */
+  .contacts{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:640px){.contacts{grid-template-columns:1fr}}
+  .contact{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;display:flex;gap:14px;align-items:flex-start}
+  .avatar{width:48px;height:48px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+  .contact .role{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .contact .cname{font-weight:700;font-size:1.05rem}
+  .contact a{color:var(--green-dark);text-decoration:none;font-size:.92rem;word-break:break-word}
+  .contact a:hover{text-decoration:underline}
+
+  /* Apply band */
+  .apply-band{background:linear-gradient(135deg,var(--green) 0%,var(--green-dark) 100%);color:#fff;border-radius:22px;padding:40px 30px;text-align:center}
+  .apply-band h2{justify-content:center;color:#fff}
+  .apply-band h2 .ic{background:rgba(255,255,255,.18);color:#fff}
+  .apply-band p{opacity:.95;max-width:520px;margin:6px auto 22px}
+
+  footer{background:var(--green-dark);color:#cfe6d8;font-size:.85rem;padding:28px 0}
+  footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  footer a{color:#cfe6d8}
+
+  .pill-deadline{display:inline-flex;align-items:center;gap:7px;background:var(--green-light);color:var(--green-dark);padding:6px 14px;border-radius:999px;font-weight:700;font-size:.85rem}
+
+  /* Sticky mobile apply */
+  .sticky-apply{position:fixed;bottom:14px;left:0;right:0;display:none;justify-content:center;z-index:50;padding:0 16px}
+  .sticky-apply a{width:100%;max-width:520px;justify-content:center;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+  @media(max-width:700px){.sticky-apply{display:flex}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <span>INTERAMT · Karriereportal des öffentlichen Dienstes</span>
+    <span>Angebots-ID 1470959 · Kennung 7/IV/26</span>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="agency">
+      <div class="logo">UBA</div>
+      <div class="name">Umweltbundesamt
+        <small>Fachgebiet IV 1.2 „Biozide“ · Dessau-Roßlau</small>
+      </div>
+    </div>
+
+    <div class="badges">
+      <span class="badge">TVöD-Bund E 13</span>
+      <span class="badge">Vollzeit / Teilzeit</span>
+      <span class="badge">Hybrid · mobiles Arbeiten</span>
+      <span class="badge">Befristet bis 30.06.2027</span>
+      <span class="badge">Berufseinsteiger*innen willkommen</span>
+    </div>
+
+    <h1>Wissenschaftliche*r Mitarbeiter*in<br>im Fachgebiet Biozide</h1>
+    <p class="lead">Bewerten Sie das Umweltverhalten von Bioziden – mit Schwerpunkt Antifouling und Materialschutz – und entwickeln Sie innovative, KI-gestützte Lösungen für den Umweltschutz.</p>
+
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="https://interamt.de/koop/app/stellensuche" target="_blank" rel="noopener">Jetzt online bewerben →</a>
+      <a class="btn btn-ghost" href="#aufgaben">Stelle ansehen</a>
+    </div>
+
+    <div class="cd-label">Bewerbungsfrist läuft ab in:</div>
+    <div class="countdown" id="countdown" aria-live="polite">
+      <div class="cd-box"><b id="cd-d">–</b><span>Tage</span></div>
+      <div class="cd-box"><b id="cd-h">–</b><span>Std</span></div>
+      <div class="cd-box"><b id="cd-m">–</b><span>Min</span></div>
+      <div class="cd-box"><b id="cd-s">–</b><span>Sek</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="facts">
+  <div class="wrap">
+    <div class="grid">
+      <div class="fact"><span class="k">Behörde</span><span class="v">Umweltbundesamt</span></div>
+      <div class="fact"><span class="k">Einsatzort</span><span class="v">06844 Dessau-Roßlau</span></div>
+      <div class="fact"><span class="k">Entgelt</span><span class="v">TVöD-Bund E 13</span></div>
+      <div class="fact"><span class="k">Wochenarbeitszeit</span><span class="v">39 h</span></div>
+      <div class="fact"><span class="k">Bewerbungsfrist</span><span class="v">09.08.2026</span></div>
+      <div class="fact"><span class="k">Besetzung</span><span class="v">so bald wie möglich</span></div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <section id="aufgaben">
+    <h2><span class="ic">🧪</span> Ihre Aufgaben</h2>
+    <p class="sec-sub">Umweltbewertung und Risikominderung von Bioziden – im Fokus: Antifouling und Materialschutz.</p>
+    <div class="card">
+      <ul class="clean">
+        <li>Bewertung des Umweltverhaltens, des Verbleibs und der Verteilung von Bioziden (Wirkstoffe und Produkte) in der Umwelt</li>
+        <li>Bewertung des Gesamtrisikos von Bioziden für die Umwelt der Produktarten im Bereich Materialschutz und insbesondere Antifouling</li>
+        <li>Erarbeitung von Risikominderungsmaßnahmen und Maßnahmen für die nachhaltige Verwendung von Bioziden; Ermittlung von Anwendungs-Alternativen</li>
+        <li>Weiterentwicklung von Prüf- und Bewertungsgrundlagen sowie fachliche Betreuung von Forschungsvorhaben (insbesondere Antifouling)</li>
+        <li>Umsetzung von Umweltinformations- und -managementkonzepten, insbesondere im Bereich Bewuchsatlas</li>
+        <li>Information der wissenschaftlichen Fachwelt durch Publikationen und Fachvorträge</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="profil">
+    <h2><span class="ic">🎓</span> Ihr Profil</h2>
+    <p class="sec-sub">Das bringen Sie mit – Wünschenswertes ist ausdrücklich kein Muss.</p>
+    <div class="two-col">
+      <div class="card">
+        <strong style="display:block;margin-bottom:14px;color:var(--green-dark)">Erforderlich</strong>
+        <ul class="clean">
+          <li>Abgeschlossenes wiss. Hochschulstudium (Master/Uni-Diplom) der Natur- oder Ingenieurwissenschaften – z.B. Chemie, Biochemie, Geoökologie, Umweltchemie, Biologie, Ökologie, Hydrologie, Geographie, Umweltingenieur- oder Umweltwissenschaften bzw. vergleichbar</li>
+          <li>Erfahrung in der Umweltbewertung von Stoffen und Produkten (Verbleib, Verhalten, Umweltexposition)</li>
+          <li>Erfahrung im Umgang mit GIS-Systemen</li>
+          <li>Interesse an innovativen Optimierungslösungen mittels KI</li>
+          <li>Selbstständige, eigenverantwortliche Arbeitsweise</li>
+          <li>Sehr gute Kommunikationsfähigkeit, Genderkompetenz und Teamfähigkeit</li>
+          <li>Sehr gute Deutsch- und gute Englischkenntnisse in Wort und Schrift</li>
+        </ul>
+      </div>
+      <div class="card">
+        <strong style="display:block;margin-bottom:14px;color:var(--green-dark)">Wünschenswert</strong>
+        <ul class="clean">
+          <li>Kenntnisse im Aufbau und in der Pflege von Datenbanken, Bilderkennungssoftware o.ä.</li>
+          <li>Kenntnisse im Bereich der Biozide</li>
+        </ul>
+        <div style="margin-top:22px;padding:16px;background:var(--green-light);border-radius:12px;font-size:.92rem;color:var(--green-dark)">
+          ♿ Menschen mit Schwerbehinderung sind besonders willkommen. Berufseinsteiger*innen werden ausdrücklich zur Bewerbung ermutigt.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="benefits">
+    <h2><span class="ic">✨</span> Darauf können Sie sich freuen</h2>
+    <p class="sec-sub">Die Sicherheit des öffentlichen Dienstes trifft auf einen modernen, flexiblen Arbeitsplatz.</p>
+    <div class="benefits">
+      <div class="benefit"><div class="emoji">🏡</div><h3>Flexibel arbeiten</h3><p>Mobiles Arbeiten, Gleitzeit, Teilzeitmöglichkeiten und echte Vereinbarkeit von Beruf und Privatleben.</p></div>
+      <div class="benefit"><div class="emoji">🛡️</div><h3>Sicherheit</h3><p>Tarifvertraglich geregeltes Entgelt inkl. Leistungsentgelt, Altersvorsorge und Jahressonderzahlung.</p></div>
+      <div class="benefit"><div class="emoji">🤝</div><h3>Offene Kultur</h3><p>Gesundheitsförderndes Umfeld in einer kommunikativen, diversitätsgeprägten Arbeitskultur.</p></div>
+      <div class="benefit"><div class="emoji">📈</div><h3>Persönliches Wachstum</h3><p>Vielfältige fachliche und persönliche Fortbildungs- und Qualifizierungsoptionen.</p></div>
+      <div class="benefit"><div class="emoji">🧭</div><h3>Begleitete Einarbeitung</h3><p>In einem motivierten, kreativen Team mit strukturierter Einarbeitung.</p></div>
+      <div class="benefit"><div class="emoji">🚆</div><h3>Jobticket</h3><p>Möglichkeit zum Erwerb eines Jobtickets für den Arbeitsweg.</p></div>
+    </div>
+  </section>
+
+  <section id="details">
+    <h2><span class="ic">📋</span> Details zur Stelle</h2>
+    <div class="card">
+      <div class="benefits" style="gap:14px">
+        <div class="fact"><span class="k">Angebots-ID</span><span class="v">1470959</span></div>
+        <div class="fact"><span class="k">Kennung</span><span class="v">7/IV/26</span></div>
+        <div class="fact"><span class="k">Anzahl Stellen</span><span class="v">1</span></div>
+        <div class="fact"><span class="k">Dienstverhältnis</span><span class="v">Arbeitnehmer*in</span></div>
+        <div class="fact"><span class="k">Dienstort</span><span class="v">Hybrid</span></div>
+        <div class="fact"><span class="k">Befristung</span><span class="v">bis 30.06.2027 (Vertretung)</span></div>
+        <div class="fact"><span class="k">Teilzeit / Vollzeit</span><span class="v">beides möglich</span></div>
+        <div class="fact"><span class="k">Einsatzort</span><span class="v">Wörlitzer Platz 1, Dessau-Roßlau</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="kontakt">
+    <h2><span class="ic">📞</span> Ansprechpersonen</h2>
+    <p class="sec-sub">Fragen zur Stelle oder zum Bewerbungsprozess? Melden Sie sich gern.</p>
+    <div class="contacts">
+      <div class="contact">
+        <div class="avatar">NL</div>
+        <div>
+          <div class="role">Bewerbungsprozess</div>
+          <div class="cname">Frau Nicole Liebchen</div>
+          <div style="color:var(--muted);font-size:.88rem;margin:2px 0 6px">Umweltbundesamt</div>
+          <a href="tel:+4934021032828">+49 340 2103 2828</a>
+        </div>
+      </div>
+      <div class="contact">
+        <div class="avatar">MA</div>
+        <div>
+          <div class="role">Fachfragen</div>
+          <div class="cname">Frau Maren Ahting</div>
+          <div style="color:var(--muted);font-size:.88rem;margin:2px 0 6px">Umweltbundesamt</div>
+          <a href="mailto:maren.ahting@uba.de">maren.ahting@uba.de</a><br>
+          <a href="tel:+493403014">+49 340 3014</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="apply-band">
+      <h2><span class="ic">🚀</span> Bereit für den nächsten Schritt?</h2>
+      <p>Bewerben Sie sich online über INTERAMT. <span class="pill-deadline" style="background:rgba(255,255,255,.16);color:#fff">⏳ Frist: 09.08.2026</span></p>
+      <a class="btn btn-primary" href="https://interamt.de/koop/app/stellensuche" target="_blank" rel="noopener">Online bewerben →</a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Umweltbundesamt · Wörlitzer Platz 1 · 06844 Dessau-Roßlau · <a href="https://www.umweltbundesamt.de/" target="_blank" rel="noopener">umweltbundesamt.de</a></span>
+    <span>Quelle: INTERAMT · Angebots-ID 1470959</span>
+  </div>
+</footer>
+
+<div class="sticky-apply">
+  <a class="btn btn-primary" href="https://interamt.de/koop/app/stellensuche" target="_blank" rel="noopener">Jetzt bewerben · Frist 09.08.2026</a>
+</div>
+
+<script>
+  const deadline = new Date("2026-08-09T23:59:59+02:00").getTime();
+  const el = {d:document.getElementById('cd-d'),h:document.getElementById('cd-h'),m:document.getElementById('cd-m'),s:document.getElementById('cd-s')};
+  function pad(n){return String(n).padStart(2,'0')}
+  function tick(){
+    const now = Date.now();
+    let diff = Math.max(0, deadline - now);
+    const d = Math.floor(diff/86400000); diff -= d*86400000;
+    const h = Math.floor(diff/3600000);  diff -= h*3600000;
+    const m = Math.floor(diff/60000);    diff -= m*60000;
+    const s = Math.floor(diff/1000);
+    el.d.textContent = d;
+    el.h.textContent = pad(h);
+    el.m.textContent = pad(m);
+    el.s.textContent = pad(s);
+    if(deadline - now <= 0){
+      document.getElementById('countdown').innerHTML =
+        '<div class="cd-box" style="min-width:auto;padding:12px 20px"><b style="font-size:1rem">Bewerbungsfrist abgelaufen</b></div>';
+    }
+  }
+  tick(); setInterval(tick,1000);
+</script>
+</body>
+</html>
